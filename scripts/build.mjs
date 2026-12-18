@@ -2,8 +2,9 @@ import { build } from "esbuild";
 import fs from "node:fs/promises";
 
 await fs.mkdir("dist", { recursive: true });
+const { version } = JSON.parse(await fs.readFile("package.json", "utf8"));
 const banner =
-  "/*! cmes-monitor-sdk v1.0.1 | Derived from @tencent/aegis-web-sdk 1.43.60 | Copyright (c) 2026 TencentCloud Real User Monitoring | MIT (see LICENSE/NOTICE) */";
+  `/*! cmes-monitor-sdk v${version} | Derived from @tencent/aegis-web-sdk 1.43.60 | Copyright (c) 2026 TencentCloud Real User Monitoring | MIT (see LICENSE/NOTICE) */`;
 const base = {
   entryPoints: ["src/index.js"],
   bundle: true,

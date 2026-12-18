@@ -2,7 +2,7 @@
 
 可自建接收端的前端监控 SDK。以用户提供的 `@tencent/aegis-web-sdk 1.43.60`（MIT）为基准，保留其构造方式、配置项、实例/静态 API、15 个插件和上报报文格式。
 
-**源码已在 `src/` 中，可直接修改和构建；运行时不加载原压缩文件，也不依赖腾讯 npm 包。** 默认上报基址从腾讯域名改为当前站点的 `/monitor`；浏览器提供 `CmesMonitor` 和兼容别名 `Aegis`。
+**源码已在 `src/` 中，可直接修改和构建；运行时不加载原压缩文件，也不依赖腾讯 npm 包。** 默认上报基址为 `https://monitor.cmesnet.com/admin-api/receiver/fe`；浏览器提供 `CmesMonitor` 和兼容别名 `Aegis`。
 
 这是一份基于发布产物重建的派生源码。输入没有 source map，无法恢复腾讯未提供的原始 TypeScript、注释和局部变量名。已拆分插件、重命名共享符号，并保留编译后的部分状态机，以减少行为偏差。来源和修改见 [NOTICE](NOTICE)、[重建说明](docs/compatibility.md)。
 
@@ -149,7 +149,7 @@ npm pack
 | `dist/*.map`               | 包含重建源码的 source map     |
 | `dist/index.d.ts`          | 类型提示                      |
 
-兼容测试使用相同输入运行原 SDK、可读构建和压缩构建，对比请求方法、地址、查询参数、请求体、日志等级、钩子和实例状态。真实 Chromium 验证浏览器原生接口；覆盖详情和边界见 [兼容说明](docs/compatibility.md)。保留原 `version`/`__version__` 的 `1.43.60`，新增 `sdkName='cmes-monitor-sdk'`、`sdkVersion='1.0.2'` 标识自己的发行版本。
+兼容测试使用相同输入运行原 SDK、可读构建和压缩构建，对比请求方法、地址、查询参数、请求体、日志等级、钩子和实例状态。真实 Chromium 验证浏览器原生接口；覆盖详情和边界见 [兼容说明](docs/compatibility.md)。保留原 `version`/`__version__` 的 `1.43.60`，新增 `sdkName='cmes-monitor-sdk'`、`sdkVersion='1.0.3'` 标识自己的发行版本。
 
 MIT 许可。分发衍生源码或构建产物时一并保留 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
 

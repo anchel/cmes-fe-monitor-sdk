@@ -263,7 +263,7 @@ export interface Plugin {
 export declare class CmesMonitor {
   constructor(config: MonitorConfig);
   static readonly sdkName: "cmes-monitor-sdk";
-  static readonly sdkVersion: "1.0.1";
+  static readonly sdkVersion: "1.0.3";
   static readonly referenceVersion: "1.43.60";
   static version: string;
   static logType: Record<string, string>;

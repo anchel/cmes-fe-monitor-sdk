@@ -5,7 +5,7 @@ const CmesMonitor = createRuntime();
 
 // Keep the original version field on the wire; expose our package identity separately.
 CmesMonitor.sdkName = "cmes-monitor-sdk";
-CmesMonitor.sdkVersion = "1.0.2";
+CmesMonitor.sdkVersion = "1.0.3";
 CmesMonitor.referenceVersion = "1.43.60";
 
 export default CmesMonitor;
