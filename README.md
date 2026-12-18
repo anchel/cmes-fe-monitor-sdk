@@ -149,7 +149,7 @@ npm pack
 | `dist/*.map`               | 包含重建源码的 source map     |
 | `dist/index.d.ts`          | 类型提示                      |
 
-兼容测试使用相同输入运行原 SDK、可读构建和压缩构建，对比请求方法、地址、查询参数、请求体、日志等级、钩子和实例状态。真实 Chromium 验证浏览器原生接口；覆盖详情和边界见 [兼容说明](docs/compatibility.md)。保留原 `version`/`__version__` 的 `1.43.60`，新增 `sdkName='cmes-monitor-sdk'`、`sdkVersion='1.0.1'` 标识自己的发行版本。
+兼容测试使用相同输入运行原 SDK、可读构建和压缩构建，对比请求方法、地址、查询参数、请求体、日志等级、钩子和实例状态。真实 Chromium 验证浏览器原生接口；覆盖详情和边界见 [兼容说明](docs/compatibility.md)。保留原 `version`/`__version__` 的 `1.43.60`，新增 `sdkName='cmes-monitor-sdk'`、`sdkVersion='1.0.2'` 标识自己的发行版本。
 
 MIT 许可。分发衍生源码或构建产物时一并保留 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
 
