@@ -106,7 +106,7 @@ test('sampling fallback on bad config response, repeat suppression and maxLength
 });
 
 test('error/rejection/resource capture and console/click plugins emit compatible logs',async()=>{
-  const result=same(await compareScenario(async env=>{
+  const results=await compareScenario(async env=>{
     const sdk=env.create({onError:true,consoleLog:true,clickElementLog:true});
     await env.clock.tickAsync(700);
     env.run(`var err=new Error('runtime failure');err.stack='Error: runtime failure\\n at app.js:10:2';window.dispatchEvent(new ErrorEvent('error',{message:err.message,error:err,filename:'https://app.example.test/app.js',lineno:10,colno:2}));
@@ -114,8 +114,32 @@ test('error/rejection/resource capture and console/click plugins emit compatible
       var img=document.createElement('img');img.src='https://assets.example.test/missing.png';document.body.appendChild(img);img.dispatchEvent(new Event('error'));
       console.log('console captured');document.getElementById('buy').click();`);
     await env.clock.tickAsync(100);return sdk.isWhiteList;
-  }));
-  const levels=result.requests.flatMap(r=>r.body?.level??[]);
+  });
+  // CMES 刻意扩展：window.onerror 额外拆分 errorMsg 与 trace 支撑 SourceMap 堆栈还原。
+  // 校验新字段后，剥离这两个增量字段再与上游 reference 做逐字节一致性对比。
+  const [reference,...candidates]=results;
+  for(const candidate of candidates){
+    const errReq=candidate.requests.find(r=>r.url.endsWith('/collect')&&r.body?.level?.includes('4'));
+    const errIdx=errReq.body.level.indexOf('4');
+    assert.equal(errReq.body.errorMsg[errIdx],'runtime failure');
+    assert.equal(errReq.body.trace[errIdx],'Error: runtime failure\n at app.js:10:2');
+    const stripped={
+      ...candidate,
+      requests:candidate.requests.map(r=>{
+        if(!r.url.endsWith('/collect')||!r.body) return r;
+        const body={...r.body};
+        if(body.trace) delete body.trace;
+        if(body.errorMsg&&body.level){
+          body.errorMsg=body.errorMsg.map((v,i)=>body.level[i]==='4'?'':v);
+        }
+        return {...r,body};
+      }),
+    };
+    assert.deepEqual(stripped.requests,reference.requests,`${candidate.kind}: wire differs`);
+    assert.deepEqual(candidate.value,reference.value,`${candidate.kind}: return/state differs`);
+    assert.deepEqual(candidate.diagnostics,reference.diagnostics,`${candidate.kind}: diagnostics differ`);
+  }
+  const levels=reference.requests.flatMap(r=>r.body?.level??[]);
   for(const expected of ['4','8','64','1031','1030']) assert.ok(levels.includes(expected),`missing ${expected}`);
 });
 

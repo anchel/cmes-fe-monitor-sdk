@@ -322,6 +322,7 @@ export default function createRuntime() {
     "ext10",
     "level",
     "trace",
+    "debugIds",
     "tag",
     "seq",
     "code",
@@ -1416,11 +1417,23 @@ export default function createRuntime() {
     var l = e.env;
     var c = void 0 === l ? "production" : l;
     var l = e.pageUrl;
+    var hasPatchAppVersion = Object.prototype.hasOwnProperty.call(patch, "appVersion");
+    var hasPatchRelease = Object.prototype.hasOwnProperty.call(patch, "release");
+    var appVer = hasPatchAppVersion
+      ? patch.appVersion
+      : hasPatchRelease
+        ? patch.release
+        : e.appVersion || e.release;
     var e = this.bean.id !== t || this.bean.uin !== n || this.bean.aid !== s;
     this.bean.id = t || "";
     this.bean.uin = n || "";
     this.bean.version = r || "1.43.60";
     this.bean.aid = s || "";
+    if (null != appVer && "" !== String(appVer).trim()) {
+      this.extendBean("app_ver", encodeURIComponent(String(appVer).trim().slice(0, 64)));
+    } else if (hasPatchAppVersion || hasPatchRelease) {
+      delete this.bean.app_ver;
+    }
     this.bean.env = (() => {
       switch (c) {
         case Environment.production:

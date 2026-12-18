@@ -43,6 +43,7 @@ export interface Log extends Extensions {
   originFrom?: string;
   errorMsg?: string;
   trace?: string;
+  debugIds?: string;
   tag?: string;
   seq?: string | number;
   code?: string | number;
@@ -169,6 +170,10 @@ export interface MonitorConfig extends Extensions {
   uin?: string | number;
   aid?: string | boolean;
   version?: string | number;
+  /** 应用发布版本号（用于精准匹配 SourceMap），上报到公共查询参数 app_ver */
+  appVersion?: string;
+  /** appVersion 的兼容别名 */
+  release?: string;
   hostUrl?: string;
   env?: Environment;
   pageUrl?: string;

@@ -4,6 +4,73 @@
  * Derived from the supplied bundle; original TypeScript/local symbol names were not available.
  */
 export default function createOnErrorOptions(shared) {
+  function stripUrlQueryHash(url) {
+    if ("string" != typeof url || !url) return "";
+    return url.split("#")[0].split("?")[0];
+  }
+
+  function extractStackUrls(traceText, fallbackUrl) {
+    var urls = [];
+    var seen = Object.create(null);
+    function pushUrl(raw) {
+      var cleaned = stripUrlQueryHash(raw);
+      if (!cleaned || seen[cleaned]) return;
+      seen[cleaned] = 1;
+      urls.push(cleaned);
+    }
+    if ("string" == typeof fallbackUrl && fallbackUrl) {
+      pushUrl(fallbackUrl);
+    }
+    if ("string" == typeof traceText && traceText) {
+      var re = /https?:\/\/[^\s)'"]+/g;
+      var match;
+      while ((match = re.exec(traceText))) {
+        var token = match[0].replace(/:\d+(?::\d+)?$/, "");
+        pushUrl(token);
+      }
+    }
+    return urls;
+  }
+
+  /**
+   * 采集标准 window._debugIds（TC39 / Sentry / Vite / Webpack Debug ID 插件注入）
+   * 未注入插件时返回空串，零开销、静默兼容。
+   */
+  function collectDebugIds(traceText, fallbackUrl) {
+    try {
+      var map = "undefined" != typeof window && window._debugIds;
+      if (!map || "object" != typeof map) return "";
+      var keys = Object.keys(map);
+      if (!keys.length) return "";
+      var urls = extractStackUrls(traceText, fallbackUrl);
+      if (!urls.length) return "";
+      var matched = Object.create(null);
+      var matchedCount = 0;
+      for (var i = 0; i < urls.length; i++) {
+        var url = urls[i];
+        var fileName = url.slice(url.lastIndexOf("/") + 1);
+        for (var j = 0; j < keys.length; j++) {
+          var stackKey = keys[j];
+          var id = map[stackKey];
+          if ("string" != typeof id || !id) continue;
+          if (
+            -1 !== stackKey.indexOf(url) ||
+            (fileName && -1 !== stackKey.indexOf("/" + fileName))
+          ) {
+            matched[url] = id;
+            matchedCount++;
+            break;
+          }
+        }
+      }
+      if (!matchedCount) return "";
+      var json = JSON.stringify(matched);
+      return json.length <= 2048 ? json : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
   return {
     name: "onError",
     onNewAegis: function (e) {
@@ -16,28 +83,34 @@ export default function createOnErrorOptions(shared) {
       function e(e) {
         var t;
         var n = e && (0, shared.stringifyLog)(e.reason);
-        n &&
-          s.publishErrorLog(
-            {
-              msg: "PROMISE_ERROR: " + n,
-              errorMsg:
+        var stack =
+          e && e.reason && "string" == typeof e.reason.stack
+            ? e.reason.stack
+            : "";
+        var debugIds = collectDebugIds(stack, "");
+        if (n) {
+          var rejPayload = {
+            msg: "PROMISE_ERROR: " + n,
+            errorMsg:
+              null ==
+              (t =
                 null ==
-                (t =
-                  null ==
-                  (e =
-                    (null == (t = e.reason) ? void 0 : t.message) ||
-                    (null == (t = e.reason) ? void 0 : t.errMsg) ||
-                    n)
-                    ? void 0
-                    : e.slice)
+                (e =
+                  (null == (t = e.reason) ? void 0 : t.message) ||
+                  (null == (t = e.reason) ? void 0 : t.errMsg) ||
+                  n)
                   ? void 0
-                  : t.call(e, 0, 150),
-              level: shared.LogLevel.PROMISE_ERROR,
-              from: s.getFromParam(a),
-              originFrom: a.getOriginFrom(),
-            },
-            a,
-          );
+                  : e.slice)
+                ? void 0
+                : t.call(e, 0, 150),
+            level: shared.LogLevel.PROMISE_ERROR,
+            from: s.getFromParam(a),
+            originFrom: a.getOriginFrom(),
+          };
+          if (stack) rejPayload.trace = stack;
+          if (debugIds) rejPayload.debugIds = debugIds;
+          s.publishErrorLog(rejPayload, a);
+        }
       }
       function t(e) {
         var t;
@@ -116,32 +189,53 @@ export default function createOnErrorOptions(shared) {
         for (var e = [], t = 0; t < arguments.length; t++) e[t] = arguments[t];
         var n;
         var r = (0, shared.stringifyLog)(e[0]);
-        "string" != typeof (n = r) ||
-          !n ||
-          shared.ignoredErrorMessages.some(function (e) {
-            return -1 < n.indexOf(e);
-          }) ||
-          shared.ignoredReportUrls.some(function (e) {
-            return -1 < n.indexOf(e);
-          }) ||
-          s.publishErrorLog(
-            {
-              msg:
-                (r || "") +
-                " @ (" +
-                ((0, shared.stringifyLog)(e[1]) || "") +
-                ":" +
-                (e[2] || 0) +
-                ":" +
-                (e[3] || 0) +
-                ")\n          \n" +
-                (0, shared.stringifyLog)(e[4] || ""),
-              level: shared.LogLevel.ERROR,
-              from: s.getFromParam(a),
-              originFrom: a.getOriginFrom(),
-            },
-            a,
-          );
+        if (
+          !(
+            "string" != typeof (n = r) ||
+            !n ||
+            shared.ignoredErrorMessages.some(function (e) {
+              return -1 < n.indexOf(e);
+            }) ||
+            shared.ignoredReportUrls.some(function (e) {
+              return -1 < n.indexOf(e);
+            })
+          )
+        ) {
+          var fileUrl = (0, shared.stringifyLog)(e[1]) || "";
+          var lineNo = e[2] || 0;
+          var colNo = e[3] || 0;
+          var errObj = e[4];
+          var stack =
+            errObj && "string" == typeof errObj.stack && errObj.stack
+              ? errObj.stack
+              : fileUrl
+                ? "at " + fileUrl + ":" + lineNo + ":" + colNo
+                : "";
+          var summaryMsg =
+            errObj && "string" == typeof errObj.message && errObj.message
+              ? errObj.message
+              : r || "";
+          var debugIds = collectDebugIds(stack, fileUrl);
+          var errPayload = {
+            msg:
+              (r || "") +
+              " @ (" +
+              fileUrl +
+              ":" +
+              lineNo +
+              ":" +
+              colNo +
+              ")\n          \n" +
+              (0, shared.stringifyLog)(errObj || ""),
+            level: shared.LogLevel.ERROR,
+            from: s.getFromParam(a),
+            originFrom: a.getOriginFrom(),
+          };
+          if (summaryMsg) errPayload.errorMsg = summaryMsg.slice(0, 150);
+          if (stack) errPayload.trace = stack;
+          if (debugIds) errPayload.debugIds = debugIds;
+          s.publishErrorLog(errPayload, a);
+        }
         null != l && l.call.apply(l, (0, shared.concatArrays)([window], e));
       };
       window.addEventListener("unhandledrejection", e);
