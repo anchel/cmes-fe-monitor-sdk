@@ -1,5 +1,5 @@
 /** Default collection base for a self-hosted backend. Explicit hostUrl keeps upstream semantics. */
-export const DEFAULT_HOST_URL = '/monitor';
+export const DEFAULT_HOST_URL = 'https://monitor.cmesnet.com/admin-api/receiver/fe';
 
 /** The upstream init() derives these paths from hostUrl. Kept here for backend/tooling use. */
 export const ENDPOINT_PATHS = Object.freeze({

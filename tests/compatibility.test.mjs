@@ -198,10 +198,10 @@ test('default host is self-hosted and legacy global alias is the same constructo
     assert.equal(env.w.CmesMonitor,env.w.Aegis);
     assert.equal(env.w.CmesMonitor.sdkName,'cmes-monitor-sdk');
     const sdk=new env.w.CmesMonitor({id:'self-hosted',uin:'u',onError:false,device:false,pagePerformance:false,webVitals:false});
-    assert.equal(sdk.config.hostUrl,'/monitor');assert.equal(sdk.config.url,'/monitor/collect');
+    assert.equal(sdk.config.hostUrl,'https://monitor.cmesnet.com/admin-api/receiver/fe');assert.equal(sdk.config.url,'https://monitor.cmesnet.com/admin-api/receiver/fe/collect');
     await env.clock.tickAsync(800);
     assert.ok(env.requests.length);
-    assert.ok(env.requests.every(r=>new URL(r.url).origin==='https://app.example.test'));
+    assert.ok(env.requests.every(r=>new URL(r.url).origin==='https://monitor.cmesnet.com'));
   }finally{env.close();}
 });
 

@@ -36,7 +36,7 @@
 | 配置 | 默认 / 说明 |
 | --- | --- |
 | `id` | 必填项目标识 |
-| `hostUrl` | `/monitor` |
+| `hostUrl` | `https://monitor.cmesnet.com/admin-api/receiver/fe` |
 | `uin` / `aid` | 用户 / 匿名标识；aid 默认启用自动生成 |
 | `delay` | 1000ms，批量防抖 |
 | `repeat` | 60，重复日志/测速限制；设为 0 可关闭 |

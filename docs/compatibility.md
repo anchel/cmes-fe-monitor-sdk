@@ -16,7 +16,7 @@
 3. 抽出 15 个插件的完整选项/行为模块，通过 getter/setter 保留共享状态的延迟初始化和可写性。
 4. 对原先的裸函数调用使用 `(0, shared.fn)(...)` 保持无 receiver 的调用语义，避免把原生 fetch 的 this 错误改为共享对象。
 5. 在安全语句边界拆开逗号表达式和多个 var 声明，保留原控制流；编译辅助函数和部分局部短变量仍存在。
-6. 将三个默认腾讯 host 字符串替换为 `DEFAULT_HOST_URL='/monitor'`，增加品牌和导出。
+6. 将三个默认腾讯 host 字符串替换为 `DEFAULT_HOST_URL='https://monitor.cmesnet.com/admin-api/receiver/fe'`，增加品牌和导出。
 
 `npm run build` 只编译 `src`，不用 `reference`。因此源码可独立继续维护。`npm run reconstruct` 是审计复现工具，会覆盖生成模块；已经修改源码时应先保存修改。
 
@@ -24,7 +24,7 @@
 
 | 项目 | 原文件 | 本项目 |
 | --- | --- | --- |
-| 默认 hostUrl | 腾讯域名 | `/monitor` |
+| 默认 hostUrl | 腾讯域名 | `https://monitor.cmesnet.com/admin-api/receiver/fe` |
 | 浏览器全局 | Aegis | CmesMonitor，兼容 Aegis（同一函数） |
 | npm 标识 | @tencent/aegis-web-sdk | @cmeslib/fe-monitor-sdk |
 | 包发行信息 | 原文件版本 | sdkName / sdkVersion / referenceVersion |
